@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkPulse — URL Shortener &amp; Click Analytics</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Collapsible Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <a href="#overview" class="brand-lockup" data-nav="overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">LinkPulse</span>
+            <span class="brand-sub">Analytics Suite</span>
+          </span>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn sidebar-collapse-btn"
+          id="sidebar-toggle"
+          aria-label="Toggle sidebar"
+          aria-expanded="true"
+          title="Collapse sidebar"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Workspace</div>
+
+        <button type="button" class="nav-item active" data-section="overview">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1.5" />
+              <rect x="14" y="3" width="7" height="5" rx="1.5" />
+              <rect x="14" y="12" width="7" height="9" rx="1.5" />
+              <rect x="3" y="16" width="7" height="5" rx="1.5" />
+            </svg>
+          </span>
+          <span class="nav-label">Overview</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="links">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </span>
+          <span class="nav-label">My Links</span>
+          <span class="nav-badge" id="nav-links-count">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="analytics">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="M18 17V9" />
+              <path d="M13 17V5" />
+              <path d="M8 17v-3" />
+            </svg>
+          </span>
+          <span class="nav-label">Analytics</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="health">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </span>
+          <span class="nav-label">Link Health</span>
+        </button>
+
+        <div class="nav-group-label" style="margin-top: 14px;">System</div>
+
+        <button type="button" class="nav-item" data-section="settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span class="sidebar-footer-text">HTTP 307 &bull; SHA-256 Privacy</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Open navigation menu"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title">Overview</h1>
+            <p class="page-welcome" id="page-welcome">
+              Welcome back — track short links, HTTP 307 redirects, and privacy-safe visitor analytics.
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              id="global-search"
+              placeholder="Search short code or URL..."
+              aria-label="Search short links"
+            />
+          </div>
+
+          <div class="status-pill" id="app-status-pill" title="Backend Flask API status">
+            <span class="status-dot" id="app-status-dot"></span>
+            <span id="app-status-text">Checking API...</span>
+          </div>
+
+          <div class="profile-chip" title="Local LinkPulse Workspace">
+            <span class="avatar">LP</span>
+            <span class="profile-meta">
+              <span class="profile-name">Workspace</span>
+              <span class="profile-role">SQLite &bull; Local</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Views -->
+      <main class="content">
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view-section active" id="view-overview" data-view="overview">
+          <!-- Overview KPI Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card glass-card">
+              <div class="kpi-card-top">
+                <span class="kpi-title">Total Clicks</span>
+                <span class="kpi-icon-badge violet" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 3h6v6" />
+                    <path d="M10 14L21 3" />
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  </svg>
+                </span>
+              </div>
+              <div class="kpi-number" id="overview-total-clicks">0</div>
+              <div class="kpi-foot" id="overview-clicks-sub">Recorded across tracked links</div>
+            </article>
+
+            <article class="kpi-card glass-card">
+              <div class="kpi-card-top">
+                <span class="kpi-title">Unique Visitors</span>
+                <span class="kpi-icon-badge emerald" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+              </div>
+              <div class="kpi-number" id="overview-unique-visitors">0</div>
+              <div class="kpi-foot" id="overview-visitors-sub">Hashed IP + User-Agent fingerprints</div>
+            </article>
+
+            <article class="kpi-card glass-card">
+              <div class="kpi-card-top">
+                <span class="kpi-title">Total Links</span>
+                <span class="kpi-icon-badge indigo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                </span>
+              </div>
+              <div class="kpi-number" id="overview-total-links">0</div>
+              <div class="kpi-foot" id="overview-links-sub">Stored in linkpulse.db</div>
+            </article>
+          </div>
+
+          <!-- Shortener + Quick Inspector Grid -->
+          <div class="studio-grid">
+            <!-- URL Shortener Studio -->
+            <section class="glass-card panel highlight-card">
+              <div class="panel-header">
+                <div>
+                  <h2>Shorten a URL</h2>
+                  <p class="panel-subtitle">Create a tracked short link with an HTTP 307 checkpoint.</p>
+                </div>
+                <span class="chip-tag">POST /shorten</span>
+              </div>
+
+              <form id="shorten-form" class="modern-form">
+                <div class="field">
+                  <label for="destination-url">Destination URL</label>
+                  <div class="input-with-icon">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="2" y1="12" x2="22" y2="12" />
+                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                    </svg>
+                    <input
+                      id="destination-url"
+                      type="url"
+                      placeholder="https://example.com/article"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="custom-code">Custom Short Code <span class="label-muted">(optional)</span></label>
+                  <div class="input-prefix-group">
+                    <span class="input-prefix" id="short-host-prefix">127.0.0.1:5000/</span>
+                    <input
+                      id="custom-code"
+                      type="text"
+                      placeholder="launch-2026"
+                      maxlength="32"
+                    />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="shorten-submit-btn">
+                  <span class="btn-label">Shorten Link</span>
+                </button>
+              </form>
+
+              <div id="shorten-error" class="alert alert-error" role="alert"></div>
+
+              <div id="shorten-success" class="alert alert-success generated-box">
+                <div class="generated-label">Short link ready</div>
+                <div class="generated-url-row">
+                  <a id="created-short-link" class="short-result-link" href="#" target="_blank" rel="noopener"></a>
+                </div>
+                <div class="row">
+                  <button type="button" id="copy-link-btn" class="btn btn-secondary btn-sm">Copy URL</button>
+                  <button type="button" id="inspect-created-btn" class="btn btn-ghost btn-sm">Inspect Analytics</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Quick Link Inspector -->
+            <section class="glass-card panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Inspect Link Analytics</h2>
+                  <p class="panel-subtitle">Paste any short URL or code to pull clicks, visitors, and logs.</p>
+                </div>
+                <span class="chip-tag">POST /check</span>
+              </div>
+
+              <form id="check-form" class="modern-form">
+                <div class="field">
+                  <label for="check-target">Short URL or Code</label>
+                  <div class="input-with-icon">
+                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      id="check-target"
+                      type="text"
+                      placeholder="http://127.0.0.1:5000/abc123 or abc123"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-secondary btn-full" id="check-submit-btn">
+                  <span class="btn-label">Check Stats</span>
+                </button>
+              </form>
+
+              <div id="check-error" class="alert alert-error" role="alert"></div>
+
+              <div class="quick-picks" id="quick-picks-wrap">
+                <div class="quick-picks-title">Quick inspect</div>
+                <div class="quick-picks-list" id="quick-picks-list">
+                  <span class="muted-note">Create or load a link to inspect it here.</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Recent Links Preview Card (Overview) -->
+          <section class="glass-card panel">
+            <div class="panel-header">
+              <div>
+                <h2>Recent Short Links</h2>
+                <p class="panel-subtitle">Click a short link to test its HTTP 307 redirect, or inspect its analytics.</p>
+              </div>
+              <div class="row">
+                <button type="button" id="reload-links-btn" class="btn btn-secondary btn-sm">Reload List</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="view-all-links-btn">View All</button>
+              </div>
+            </div>
+
+            <div id="recent-table-wrap" class="table-wrap hidden">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Short URL</th>
+                    <th>Destination URL</th>
+                    <th>Total Clicks</th>
+                    <th>Unique Visitors</th>
+                    <th>Created Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-links-tbody"></tbody>
+              </table>
+            </div>
+            <div id="recent-empty" class="empty-state">No links created yet.</div>
+          </section>
+        </section>
+
+        <!-- VIEW 2: MY LINKS -->
+        <section class="view-section" id="view-links" data-view="links">
+          <section class="glass-card panel">
+            <div class="panel-header">
+              <div>
+                <h2>Link Management</h2>
+                <p class="panel-subtitle">All shortened links stored in SQLite with real-time click and visitor metrics.</p>
+              </div>
+              <div class="row">
+                <button type="button" class="btn btn-secondary btn-sm" id="links-reload-btn">Refresh</button>
+                <button type="button" class="btn btn-primary btn-sm" id="links-create-btn">+ Shorten URL</button>
+              </div>
+            </div>
+
+            <div class="table-toolbar">
+              <span class="toolbar-count" id="links-filter-summary">Showing 0 links</span>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="clear-search-btn">Clear search</button>
+            </div>
+
+            <div id="all-links-table-wrap" class="table-wrap hidden">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Short URL</th>
+                    <th>Destination URL</th>
+                    <th>Total Clicks</th>
+                    <th>Unique Visitors</th>
+                    <th>Created Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="all-links-tbody"></tbody>
+              </table>
+            </div>
+            <div id="all-links-empty" class="empty-state">No matching links found.</div>
+          </section>
+        </section>
+
+        <!-- VIEW 3: ANALYTICS -->
+        <section class="view-section" id="view-analytics" data-view="analytics">
+          <!-- Inspector Bar -->
+          <section class="glass-card panel">
+            <div class="panel-header">
+              <div>
+                <h2>Link Analytics Explorer</h2>
+                <p class="panel-subtitle">Inspect click logs, browser/OS distribution, and click timestamps for any link.</p>
+              </div>
+            </div>
+
+            <form id="analytics-check-form" class="inline-inspect-form">
+              <input
+                id="analytics-check-target"
+                type="text"
+                placeholder="Paste short URL or code (e.g. youtube or http://127.0.0.1:5000/youtube)"
+                required
+              />
+              <button type="submit" class="btn btn-primary">Inspect Link</button>
+            </form>
+            <div id="analytics-check-error" class="alert alert-error" role="alert"></div>
+          </section>
+
+          <!-- Empty Prompt Before Selection -->
+          <section id="analytics-empty-prompt" class="glass-card panel empty-analytics-card">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18" />
+                <path d="M18 17V9" />
+                <path d="M13 17V5" />
+                <path d="M8 17v-3" />
+              </svg>
+            </div>
+            <h3>Select a link to view analytics</h3>
+            <p>Enter a short code above or click <strong>Inspect</strong> on any link in your workspace.</p>
+            <div class="quick-picks-list center" id="analytics-quick-picks"></div>
+          </section>
+
+          <!-- Analytics Results Panel -->
+          <section id="analytics-panel" class="analytics-stack hidden">
+            <section class="glass-card panel">
+              <div class="panel-header">
+                <div>
+                  <h2 id="analytics-heading">Analytics</h2>
+                  <div class="meta-line" id="analytics-meta"></div>
+                </div>
+                <div class="row">
+                  <button type="button" id="analytics-copy-btn" class="btn btn-secondary btn-sm">Copy Short URL</button>
+                  <button type="button" id="refresh-analytics-btn" class="btn btn-primary btn-sm">Refresh</button>
+                </div>
+              </div>
+
+              <div class="kpi-grid">
+                <article class="kpi-card compact">
+                  <span class="kpi-title">Total Clicks</span>
+                  <div class="kpi-number" id="kpi-total-clicks">0</div>
+                </article>
+                <article class="kpi-card compact">
+                  <span class="kpi-title">Unique Visitors</span>
+                  <div class="kpi-number" id="kpi-unique-visitors">0</div>
+                </article>
+                <article class="kpi-card compact">
+                  <span class="kpi-title">Created (UTC)</span>
+                  <div class="kpi-number small-mono" id="kpi-created-at">—</div>
+                </article>
+              </div>
+
+              <div id="breakdown-pills" class="pill-row"></div>
+            </section>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid" id="charts-grid">
+              <article class="glass-card panel chart-card">
+                <div class="chart-header">
+                  <h3>Browser Distribution</h3>
+                  <span class="chart-caption">From logged click headers</span>
+                </div>
+                <div class="donut-layout" id="browser-chart-container"></div>
+              </article>
+
+              <article class="glass-card panel chart-card">
+                <div class="chart-header">
+                  <h3>Operating Systems</h3>
+                  <span class="chart-caption">Client platform breakdown</span>
+                </div>
+                <div class="bar-chart-list" id="os-chart-container"></div>
+              </article>
+
+              <article class="glass-card panel chart-card chart-wide">
+                <div class="chart-header">
+                  <h3>Click Activity Timeline</h3>
+                  <span class="chart-caption">Grouped by real UTC click dates</span>
+                </div>
+                <div class="timeline-chart-wrap" id="timeline-chart-container"></div>
+              </article>
+            </div>
+
+            <!-- Click Logs Table -->
+            <section class="glass-card panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Individual Click Logs</h3>
+                  <p class="panel-subtitle">Ordered newest first; IP addresses are hashed with SHA-256 before storage.</p>
+                </div>
+              </div>
+
+              <div id="clicks-table-container" class="table-wrap hidden">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Clicked At (UTC)</th>
+                      <th>Visitor Hash</th>
+                      <th>Browser</th>
+                      <th>OS</th>
+                      <th>Referrer</th>
+                      <th>User-Agent</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clicks-tbody"></tbody>
+                </table>
+              </div>
+              <div id="no-clicks-msg" class="empty-state hidden">
+                No clicks recorded yet. Open the short link in a tab to record your first click!
+              </div>
+            </section>
+          </section>
+        </section>
+
+        <!-- VIEW 4: LINK HEALTH -->
+        <section class="view-section" id="view-health" data-view="health">
+          <div class="kpi-grid">
+            <article class="kpi-card glass-card">
+              <div class="kpi-card-top">
+                <span class="kpi-title">API Health (/health)</span>
+              </div>
+              <div class="kpi-number" id="health-status-value">Checking...</div>
+              <div class="kpi-foot" id="health-latency-text">Measuring response latency</div>
+            </article>
+
+            <article class="kpi-card glass-card">
+              <div class="kpi-card-top">
+                <span class="kpi-title">Active Short Links</span>
+              </div>
+              <div class="kpi-number" id="health-active-links">0</div>
+              <div class="kpi-foot">Links with HTTP 307 routing</div>
+            </article>
+
+            <article class="kpi-card glass-card">
+              <div class="kpi-card-top">
+                <span class="kpi-title">Links With Traffic</span>
+              </div>
+              <div class="kpi-number" id="health-clicked-links">0</div>
+              <div class="kpi-foot">Links with &ge; 1 recorded click</div>
+            </article>
+          </div>
+
+          <section class="glass-card panel">
+            <div class="panel-header">
+              <div>
+                <h2>Service Endpoint Check</h2>
+                <p class="panel-subtitle">Live probe against the Flask backend (`GET /health` and `GET /api/links`).</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="recheck-health-btn">Run Health Check</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Route</th>
+                    <th>Purpose</th>
+                    <th>Behavior</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">GET /health</td>
+                    <td>Service availability probe</td>
+                    <td><span class="status-badge" id="health-endpoint-badge">Checking</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">POST /shorten</td>
+                    <td>URL validation &amp; code creation</td>
+                    <td><span class="status-badge ok">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">GET /&lt;short_code&gt;</td>
+                    <td>Click logging &amp; HTTP 307 redirect</td>
+                    <td><span class="status-badge ok">No-Store 307</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">POST /check</td>
+                    <td>Aggregated stats &amp; click logs</td>
+                    <td><span class="status-badge ok">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">GET /api/links</td>
+                    <td>Workspace link listing</td>
+                    <td><span class="status-badge ok">Active</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- VIEW 5: SETTINGS -->
+        <section class="view-section" id="view-settings" data-view="settings">
+          <div class="studio-grid">
+            <section class="glass-card panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Interface Preferences</h2>
+                  <p class="panel-subtitle">Customize how LinkPulse behaves in your browser.</p>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">Compact Sidebar Mode</div>
+                  <div class="setting-desc">Collapse the navigation sidebar to icon-only mode on desktop.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="setting-compact-sidebar" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">Backend API Base URL</div>
+                  <div class="setting-desc">Automatically uses same-origin on port 5000, or <code class="mono">http://127.0.0.1:5000</code> from <code class="mono">file://</code>.</div>
+                </div>
+                <span class="mono chip-tag" id="setting-api-base">Same Origin</span>
+              </div>
+            </section>
+
+            <section class="glass-card panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Privacy &amp; Redirect Architecture</h2>
+                  <p class="panel-subtitle">Active guarantees enforced by the Flask + SQLite backend.</p>
+                </div>
+              </div>
+
+              <ul class="policy-list">
+                <li>
+                  <strong>HTTP 307 Temporary Redirect:</strong> Ensures browsers do not permanently cache redirects and skip click tracking.
+                </li>
+                <li>
+                  <strong>Cache-Control: no-store:</strong> Attached to every redirect response to keep analytics accurate across repeat clicks.
+                </li>
+                <li>
+                  <strong>Hashed Visitor Fingerprints:</strong> Client IP + User-Agent are hashed with SHA-256; raw IP addresses are never stored in SQLite.
+                </li>
+                <li>
+                  <strong>SQLite Storage:</strong> Relational <code class="mono">links</code> and <code class="mono">clicks</code> tables stored in <code class="mono">linkpulse.db</code>.
+                </li>
+              </ul>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Chart Tooltip -->
+  <div class="chart-tooltip hidden" id="chart-tooltip" role="tooltip"></div>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
