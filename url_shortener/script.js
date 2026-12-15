@@ -1,8 +1,15 @@
+const IS_LOCAL_HOST =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+
 const API_BASE =
   window.location.protocol === "file:" ||
-  (window.location.port && window.location.port !== "5000")
+  (IS_LOCAL_HOST && window.location.port && window.location.port !== "5000")
     ? "http://127.0.0.1:5000"
     : "";
+
+const DISPLAY_ORIGIN = API_BASE || window.location.origin;
+const DISPLAY_HOST = DISPLAY_ORIGIN.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 const VIEW_META = {
   overview: {
@@ -65,6 +72,7 @@ const shortenForm = document.getElementById("shorten-form");
 const destInput = document.getElementById("destination-url");
 const customCodeInput = document.getElementById("custom-code");
 const shortenSubmitBtn = document.getElementById("shorten-submit-btn");
+const shortHostPrefix = document.getElementById("short-host-prefix");
 const shortenError = document.getElementById("shorten-error");
 const shortenSuccess = document.getElementById("shorten-success");
 const createdShortLink = document.getElementById("created-short-link");
@@ -165,6 +173,15 @@ function hideTooltip() {
 function formatUtcTimestamp(isoString) {
   if (!isoString) return "—";
   return isoString.replace("T", " ").replace("+00:00", " UTC");
+}
+
+async function parseApiResponse(res) {
+  const contentType = res.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    return res.json();
+  }
+  await res.text();
+  return { error: `Server error (HTTP ${res.status}).` };
 }
 
 function createCell(text, className = "", title = "") {
@@ -399,7 +416,7 @@ async function loadRecentLinks() {
   try {
     const res = await fetch(`${API_BASE}/api/links`);
     if (!res.ok) throw new Error("Failed to load links");
-    const data = await res.json();
+    const data = await parseApiResponse(res);
     cachedLinks = data.links || [];
 
     updateOverviewMetrics(cachedLinks);
@@ -674,7 +691,7 @@ async function inspectLink(target, navigateToAnalytics = false, errorEl = checkE
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ short_url: target })
     });
-    const data = await res.json();
+    const data = await parseApiResponse(res);
     if (!res.ok) {
       showError(errorEl, data.error || "Unable to fetch analytics.");
       return;
@@ -776,7 +793,7 @@ shortenForm.addEventListener("submit", async (e) => {
         custom_code: customCodeInput.value.trim()
       })
     });
-    const data = await res.json();
+    const data = await parseApiResponse(res);
     if (!res.ok) {
       showError(shortenError, data.error || "Could not shorten URL.");
       return;
@@ -862,7 +879,10 @@ recheckHealthBtn.addEventListener("click", async () => {
 });
 
 // Initialize Settings & App State
-settingApiBase.textContent = API_BASE || window.location.origin;
+shortHostPrefix.textContent = `${DISPLAY_HOST}/`;
+checkTargetInput.placeholder = `${DISPLAY_ORIGIN}/abc123 or abc123`;
+analyticsCheckTarget.placeholder = `Paste short URL or code (e.g. youtube or ${DISPLAY_ORIGIN}/youtube)`;
+settingApiBase.textContent = DISPLAY_ORIGIN;
 
 try {
   if (localStorage.getItem("linkpulse_sidebar_collapsed") === "1") {

@@ -1,9 +1,11 @@
+import os
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from app import create_app, parse_user_agent
+from app import create_app, parse_user_agent, resolve_database_path
 
 
 class UrlShortenerTestCase(unittest.TestCase):
@@ -142,6 +144,29 @@ class UrlShortenerTestCase(unittest.TestCase):
             parse_user_agent("Mozilla/5.0 (Windows NT 10.0) Edg/120.0.0.0"),
             ("Edge", "Windows"),
         )
+
+    def test_vercel_database_fallback_copies_seed_and_allows_writes(self) -> None:
+        with tempfile.TemporaryDirectory() as fake_tmp:
+            with (
+                mock.patch.dict(os.environ, {"VERCEL": "1"}, clear=False),
+                mock.patch.object(tempfile, "gettempdir", return_value=fake_tmp),
+            ):
+                resolved = Path(resolve_database_path())
+                self.assertEqual(resolved, Path(fake_tmp) / "linkpulse.db")
+                self.assertTrue(resolved.exists())
+
+                vercel_app = create_app({"TESTING": True})
+                with vercel_app.test_client() as vc:
+                    list_res = vc.get("/api/links")
+                    self.assertEqual(list_res.status_code, 200)
+                    self.assertGreaterEqual(len(list_res.get_json()["links"]), 1)
+
+                    create_res = vc.post(
+                        "/shorten", json={"url": "https://example.com/vercel-test"}
+                    )
+                    self.assertEqual(create_res.status_code, 201)
+                    code = create_res.get_json()["short_code"]
+                    self.assertEqual(vc.get(f"/{code}").status_code, 307)
 
 
 if __name__ == "__main__":

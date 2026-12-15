@@ -2,8 +2,10 @@ import hashlib
 import os
 import re
 import secrets
+import shutil
 import sqlite3
 import string
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -110,11 +112,31 @@ def get_client_ip() -> str:
     return request.remote_addr or "unknown"
 
 
+def resolve_database_path() -> str:
+    """Return a writable SQLite path, copying seeded data to temp storage on read-only hosts."""
+    configured = os.environ.get("DATABASE_PATH", "").strip()
+    if configured:
+        return configured
+
+    if os.environ.get("VERCEL") or not os.access(BASE_DIR, os.W_OK):
+        tmp_db = Path(tempfile.gettempdir()) / "linkpulse.db"
+        if DEFAULT_DB_PATH.exists() and not tmp_db.exists():
+            shutil.copy2(DEFAULT_DB_PATH, tmp_db)
+        return str(tmp_db)
+
+    return str(DEFAULT_DB_PATH)
+
+
 def create_app(test_config: dict | None = None) -> Flask:
     """Application factory for the URL Shortener & Click Analytics service."""
     app = Flask(__name__)
+    db_path = (
+        test_config["DATABASE"]
+        if test_config and "DATABASE" in test_config
+        else resolve_database_path()
+    )
     app.config.from_mapping(
-        DATABASE=str(DEFAULT_DB_PATH),
+        DATABASE=db_path,
         VISITOR_HASH_SALT=os.environ.get("VISITOR_HASH_SALT", "harrington-url-analytics"),
     )
     if test_config:
@@ -191,6 +213,10 @@ def create_app(test_config: dict | None = None) -> Flask:
             response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
             response.headers["Access-Control-Allow-Headers"] = "Content-Type"
         return response
+
+    @app.errorhandler(500)
+    def handle_server_error(_err: Exception):
+        return jsonify({"error": "Internal server error."}), 500
 
     @app.get("/")
     def index():
